@@ -1,15 +1,17 @@
 import { useData } from '../state/useData'
 import dayjs from 'dayjs'
+import { datasetNow } from '../lib/clock'
 import { money } from '../lib/format'
 import { BrandBadge } from '../lib/brands'
 
 export default function Merchants(){
   const merchants = useData(s=>s.merchants)
   const txns = useData(s=>s.transactions)
-  const start = dayjs().startOf('month')
+  const now = datasetNow()
+  const start = now.startOf('month')
 
   const rows = merchants.map(m=>{
-    const all = txns.filter(t=> t.merchant_id===m.merchant_id && dayjs(t.created_at).isAfter(start))
+    const all = txns.filter(t=> t.merchant_id===m.merchant_id && dayjs(t.created_at).isAfter(start) && dayjs(t.created_at).isBefore(now.add(1,'millisecond')))
     const succ = all.filter(t=> t.status==='succeeded')
     const vol = succ.reduce((a,b)=>a+(b.amount_usd||0),0)
     const net = succ.reduce((a,b)=>a+(b.net_revenue_usd||0),0)
