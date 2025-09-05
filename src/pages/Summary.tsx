@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { money, pct } from '../lib/format'
 import { useMTD, topMerchants, methodMix, dailyVolumeSeries } from '../lib/kpi'
 import { LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip, PieChart, Pie, Cell, ResponsiveContainer } from 'recharts'
+import { datasetNow } from '../lib/clock'
 import { BrandBadge } from '../lib/brands'
 
 function Kpi({label, value}:{label:string, value:string}){
@@ -20,10 +21,12 @@ export default function Summary(){
   const top = topMerchants(5)
   const mix = methodMix()
   const series = dailyVolumeSeries()
+  const now = datasetNow()
 
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">Executive Summary (MTD)</h1>
+      <div className="text-xs text-neutral-400">As of {now.format('MMM D, YYYY')}</div>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
         <Kpi label="Gross Volume" value={money(gross)} />
         <Kpi label="Gross Profit" value={money(net)} />
